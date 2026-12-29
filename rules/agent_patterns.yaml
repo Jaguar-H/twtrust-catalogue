@@ -1,0 +1,97 @@
+# Detection hints for narrowing which files are worth deep inspection.
+#
+# This file is data, not logic. It answers one question only: "could this file
+# plausibly declare an AI agent?" Reading and field extraction are performed by
+# the extractor (LLM by default, heuristics with --no-llm).
+#
+# Keep patterns anchored and specific: generic words like "agent" alone produce
+# false positives on unrelated code.
+
+version: 1
+
+ignore_dirs:
+  - .git
+  - .hg
+  - .venv
+  - venv
+  - node_modules
+  - __pycache__
+  - .pytest_cache
+  - .ruff_cache
+  - .mypy_cache
+  - dist
+  - build
+
+path_segments:
+  - agents
+  - agent
+  - agent_definitions
+  - agent_configs
+  - prompts
+  - prompt_templates
+
+filename_patterns:
+  - "*_agent.py"
+  - "*_agent.ts"
+  - "*_agent.js"
+  - "agent_*.py"
+  - "agent_*.ts"
+  - "*Agent.java"
+  - "*Agent.cs"
+  - "*AgentService.cs"
+  - "*agent*.yaml"
+  - "*agent*.yml"
+  - "*agent*.json"
+  - "*prompt*"
+
+prompt_extensions:
+  - .md
+  - .txt
+  - .jinja
+  - .prompt
+
+source_extensions:
+  - .py
+  - .ts
+  - .tsx
+  - .js
+  - .jsx
+  - .java
+  - .cs
+  - .go
+  - .rs
+
+manifest_extensions:
+  - .yaml
+  - .yml
+  - .json
+  - .toml
+
+# A manifest carrying at least two of these keys is treated as agent-like.
+manifest_keys:
+  - name
+  - agent_name
+  - scope
+  - purpose
+  - instructions
+  - system_prompt
+  - model
+  - data_consumed
+  - inputs
+  - output
+  - outputs
+
+sdk_markers:
+  - langchain
+  - langchain4j
+  - llama_index
+  - openai
+  - anthropic
+  - google.generativeai
+  - semantic_kernel
+  - microsoft.semantickernel
+  - spring-ai
+  - azure.ai.openai
+  - ollama
+
+max_file_bytes: 2097152

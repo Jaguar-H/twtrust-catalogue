@@ -1,0 +1,7 @@
+name: Ticket triage agent
+scope: Routes incoming support tickets to the appropriate team
+data_consumed:
+  - ticket subject
+  - customer message
+output: Team name and urgency
+model: fictional-chat

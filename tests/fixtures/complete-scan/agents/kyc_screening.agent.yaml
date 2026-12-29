@@ -1,0 +1,7 @@
+name: KYC screening agent
+scope: Checks entity names against sanctions lists
+data_consumed:
+  - corporate registry
+  - sanctions list
+output: Risk flag with rationale
+model: gpt-4o-mini

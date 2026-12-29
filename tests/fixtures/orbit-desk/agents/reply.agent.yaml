@@ -1,0 +1,7 @@
+name: Reply drafting agent
+scope: Drafts a customer reply for human review
+data_consumed:
+  - ticket history
+  - help articles
+output: Suggested response
+model: fictional-chat
