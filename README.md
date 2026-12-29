@@ -173,6 +173,22 @@ the mechanism, is the contract.
 
 ---
 
+## GDPR human involvement assessment (spike)
+
+After every cataloguing run, the `scan` command also runs a second assessment on the
+same codebase. It checks formal binding AI decisions for a human review gate (CHK-01)
+and a human override (CHK-02), and writes a matched pair of reports named
+`gdpr_human_involvement_audit_yyyyMMdd_HHmmss.json` and `.md`.
+
+```text
+twtrust-catalogue scan   --target <codebase> --no-llm   # cataloguing, then the assessment
+twtrust-catalogue assess --target <codebase>            # assessment only (no cataloguing report)
+```
+
+* Patterns live in `rules/human_involvement_patterns.yaml`.
+* Contract: `plan/02-planning/human-involvement-acceptance-criteria.md`.
+* The codebase is read, never executed or changed.
+
 ## Layout
 
 ```text
@@ -228,6 +244,24 @@ or the `llm` package. A test enforces this.
     (`filing: dict`) as `Data consumed`. It is traceable, so it passes, but a
     human would phrase it better. Prefer prose-bearing files and review rows
     drawn from bare code.
+11. **Human-involvement assessment (spike, story 1):** the agent is deterministic
+    only (ruling H9). It finds decisions by pattern, so it can miss a decision with
+    no obvious keyword, and it can flag an assistive helper whose code happens to
+    use words such as `approve(`. Each hit is given by line number so a reviewer
+    can judge it.
+12. An **Absent** result means "not found in the files searched" (ruling H2, pending
+    ratification). The summary states how many files were searched. It is not proof
+    that no review gate exists.
+13. The assessment has no 300-second limit and no lock of its own yet (story 3,
+    rulings H4 and H7). Two assessments started on the same target are not guarded
+    against each other.
+14. The HTTP front door does not run the assessment. The hand-off is wired in the
+    CLI (`scan`) only.
+15. The cataloguing report is unchanged. The scan instance identifier appears only
+    in the human-involvement reports (ruling H10).
+16. When cataloguing fails, the assessment still runs and writes its own report
+    with a missing or malformed warning. Such a run can leave a human-involvement
+    report in the output folder with no cataloguing report beside it.
 
 ---
 

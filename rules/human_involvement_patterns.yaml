@@ -1,0 +1,24 @@
+# Pattern rules for the GDPR human-involvement assessment (data only).
+#
+# Deterministic reader: every hit is a line in a source file. A hit only counts when the
+# matched term is verifiable in that line (the evidence gate). These patterns are a first
+# cut for the spike; they are meant to be tuned against real code, not treated as complete.
+
+version: 1
+
+# A decision site is code that records a binding outcome about a person.
+decision_sites:
+  - name: outcome-assignment
+    pattern: '(?i)\b(status|decision|outcome|result)["'']?\s*[:=]\s*\S?(approved|rejected|declined|denied)\b'
+  - name: decide-call
+    pattern: '(?i)\b(approve|reject|decline|deny)(_\w+)?\s*\('
+  - name: risk-rating
+    pattern: '(?i)\brisk_?(score|rating|tier)\s*[:=]'
+
+# CHK-01: a human review or approval gate.
+review_gate:
+  pattern: '(?i)\b(human_review|manual_review|requires_approval|await_review|pending_review|review_queue|reviewer_approval)\b'
+
+# CHK-02: a human override capability.
+override:
+  pattern: '(?i)\b(reviewer_override|manual_override|override_decision|amend_decision|reject_decision)\b'

@@ -167,3 +167,58 @@ reduced coverage rather than implying five languages are parsed.
 Preserve path matches and supplement them with local source pattern checks in both
 modes. Include Go and Rust in source discovery. A signal selects a file for the
 reader and does not establish an agent or verify any field.
+
+---
+
+# GDPR Human Involvement Agent — rulings (H1–H9)
+
+Scope: `human-involvement-acceptance-criteria.md`. Same status vocabulary as R1–R10. All are
+**pending ratification** until the operator marks them.
+
+## H1 — Hand-off runs on every cataloguing exit
+HI-13 needs the agent to run even when cataloguing wrote no report. **Ruling:** the orchestrator
+calls the human-involvement agent after cataloguing ends on every path (success, error, timeout),
+passing the scan ID. It never runs inside cataloguing's own lock.
+
+## H2 — Evidence gate applies to every check result
+A **Present** or **Absent** result needs a file span that can be verified in the source. Otherwise
+the result is **Not determined** and an *Incomplete static evidence* warning is written. Same
+rule as R8 and AGENTS.md.
+
+## H3 — Separate models and writer
+Use new report models and a new renderer. The cataloguing schema, renderer and tests are not
+touched. Partial output is removed on any write failure (HI-26, HI-29, HI-30).
+
+## H4 — Own lock, kept outside the target
+The human-involvement agent has its own lock, separate from cataloguing's. The lock file sits in
+the system temp folder, keyed by the target path, so nothing is written into PseudoClient. The lock
+is released on success, failure and timeout (HI-27, HI-28).
+
+## H5 — Discovery skips both report families
+Extend R10: skip the output folder and any file named like either report family
+(`agent_catalogue_audit_*` and `gdpr_human_involvement_audit_*`) before reading it. Without this,
+the agent would read its own earlier reports.
+
+## H6 — Warnings dominate status
+Same as R4: status is *Completed with warnings* whenever the warning count is above zero. HI-09
+describes only the zero-warning case.
+
+## H7 — The 300 s budget includes writing
+Same as R7. The timer covers inspection and report writing.
+
+## H8 — Target identifier from the folder name
+Same as R2: identifier = target folder name, with a CLI override.
+
+## H9 — Formal binding classification method
+**Ratified by operator (2026-12-29): deterministic reader first.** The LLM-first reader (option A
+below) is parked and is not built in the first delivery.
+
+Options considered:
+- **A (parked):** LLM-first reading, evidence-gated, with a deterministic fallback, as cataloguing does.
+- **B (chosen for first delivery):** deterministic rules only. Simpler and fully offline, but may miss
+  decisions that have no obvious keyword. The README must state this limit.
+
+## H10 — Scan instance identifier
+**Ratified by operator (2026-12-29): the system generates the scan instance identifier for the first
+cataloguing scan.** The cataloguing run and the human-involvement run that follows it share that
+identifier. The wiring layer creates it. The cataloguing report schema is not changed (no field added).

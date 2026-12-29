@@ -1,0 +1,43 @@
+# Build order is table order. `id` is permanent. One kind of table here: [[entry]].
+# Blocked entries carry `unknown`, which tickets.py next treats as a start gate until the operator settles it.
+
+[[entry]]
+id = 1
+type = "story"
+title = "Auditor gets a verdict report after every cataloguing run"
+description = "After every cataloguing run the reviewer gets one matched JSON and Markdown report with an overall compliance status."
+verify = "On the compliant and non-compliant synthetic fixtures the scan writes two matched files with the expected overall status."
+covers = ["E01-REQ-01", "E01-REQ-02", "E01-REQ-03", "E01-REQ-06", "E01-REQ-07", "E01-REQ-08", "E01-REQ-09", "E01-REQ-11", "E01-REQ-18"]
+invariants = ["INV-2", "INV-3"]
+after = []
+hitl = false
+risk = "high"
+refine = true
+
+[[entry]]
+id = 2
+type = "story"
+title = "Incomplete or broken input still yields an honest report"
+description = "When the cataloguing report or a source file is missing or broken, the reviewer still gets a report that names each problem and never states an unbacked result."
+verify = "With a broken cataloguing report and one unreadable file the scan completes with warnings and leaves earlier reports unchanged."
+covers = ["E01-REQ-10", "E01-REQ-12", "E01-REQ-13"]
+invariants = ["INV-2"]
+after = [1]
+hitl = false
+risk = "high"
+unknown = "Do you ratify the revised H2 rule: an Absent result needs a recorded search of the scanned files, not a span of text?"
+refine = true
+
+[[entry]]
+id = 3
+type = "story"
+title = "A run is safe to repeat: time-limited, one at a time, never leaves partial files"
+description = "The assessment never edits the codebase, stops within 300 seconds, rejects a second start, and leaves no partial files on failure."
+verify = "A second start is rejected while the first runs; a forced write failure leaves zero report files; the fixture tree hash is unchanged."
+covers = ["E01-REQ-04", "E01-REQ-05", "E01-REQ-14", "E01-REQ-15", "E01-REQ-16", "E01-REQ-17"]
+invariants = ["INV-1"]
+after = [2]
+hitl = false
+risk = "high"
+unknown = "Do you ratify H4 (own lock name, kept in the system temp folder) and H7 (each reader call gets a timeout equal to the time left in the budget, and the budget covers writes)?"
+refine = true
